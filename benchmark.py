@@ -1,10 +1,14 @@
-"""第 12 题：同一句 SQL 在"无索引"和"有索引"下的耗时对比。
+"""商品查询索引优化计时脚本。
 
-跑法：
-    & "E:\\python练习（2025pycharm）\\.venv\\Scripts\\python.exe" "E:\\豆包文件\\数据库练习\\10_索引计时.py"
+对同一句 SQL 分别在无索引 / 有索引时各跑 20 次取平均，
+输出平均耗时与提速倍数。
 
-它会自己：删掉旧索引 -> 测无索引 -> 建索引 -> 测有索引 -> 打印提速倍数。
+运行：
+    pip install mysql-connector-python
+    set MYSQL_PASSWORD=你的数据库密码
+    python benchmark.py
 """
+import os
 import time
 
 import mysql.connector
@@ -13,10 +17,10 @@ DB = dict(
     host="127.0.0.1",
     port=3306,
     user="root",
-    password="123456",
+    password=os.getenv("MYSQL_PASSWORD", ""),
     database="practice_big",
     charset="utf8mb4",
-    autocommit=True,          # DDL 需要，否则 create/drop 不生效
+    autoCommit=True,
 )
 
 SQL = "select * from tb_sku where name = '商品000000'"
