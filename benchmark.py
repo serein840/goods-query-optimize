@@ -1,8 +1,6 @@
 """商品查询索引优化计时脚本。
-
 对同一句 SQL 分别在无索引 / 有索引时各跑 20 次取平均，
 输出平均耗时与提速倍数。
-
 运行：
     pip install mysql-connector-python
     set MYSQL_PASSWORD=你的数据库密码
@@ -10,7 +8,6 @@
 """
 import os
 import time
-
 import mysql.connector
 
 DB = dict(
@@ -20,7 +17,7 @@ DB = dict(
     password=os.getenv("MYSQL_PASSWORD", ""),
     database="practice_big",
     charset="utf8mb4",
-    autoCommit=True,
+    autocommit=True,
 )
 
 SQL = "select * from tb_sku where name = '商品000000'"
@@ -47,7 +44,6 @@ def measure(conn, sql, times=20):
 def main():
     conn = get_conn()
     cur = conn.cursor()
-
     # 1) 清理旧索引（名字可能是 idx_name 或 index_name）
     for idx in ("idx_name", "index_name"):
         try:
@@ -70,7 +66,6 @@ def main():
     print("测有索引...")
     t_yes = measure(conn, SQL)
     print(f"有索引：{t_yes * 1000:.2f} 毫秒")
-
     print(f"提速 {t_no / t_yes:.0f} 倍")
 
     cur.close()
