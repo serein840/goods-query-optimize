@@ -43,7 +43,7 @@ python benchmark.py
 | 场景 | 优化前 | 优化后 |
 |---|---|---|
 | 品牌 + 价格区间查询 | 全表扫描 type=ALL | 联合索引 (brand_name, price)，type=range |
-| 深分页 limit 2000000,10 | 2.28 秒 | where id > ? limit 10，0.01 秒（228 倍） |
+| 深分页 limit 2000000,10 | 约 2.57 秒 | where id > ? limit 10，约 0.13 毫秒 |
 
 ## 实测（预热 1 次 + 20 次取平均）
 
@@ -53,9 +53,11 @@ python benchmark.py
 - 建 `name` 单列索引后：0.30 ms
 - 提速约 1.6 万倍
 
+> 说明：`benchmark.py` 只脚本化了 `name` 单列索引的对比；联合索引与深分页在 MySQL 命令行手动验证，SQL 与实测结果见 `benchmark.sql`。
+
 ## 联合索引与最左前缀
 
-另针对「品牌 + 价格区间」查询，建 `(brand_name, price)` 联合索引，`explain` 的 `type` 由 `ALL` 降为 `range`，扫描行数从 290 万降到估算 145 万。
+另针对「品牌 + 价格区间」查询，建 `(brand_name, price)` 联合索引，`explain` 的 `type` 由 `ALL` 降为 `range`，扫描行数从 290 万降到估算 5.7 万。
 
 列顺序按最左前缀原则：等值列 `brand_name` 在前，范围列 `price` 在后。
 
@@ -71,4 +73,5 @@ python benchmark.py
 
 - `schema.sql` — 建库建表并生成 300 万行练习数据（只含主键）
 - `benchmark.py` — 计时脚本，无索引 / 有索引各跑 20 次取平均
+- `benchmark.sql` — 命令行手动验证记录：联合索引、深分页、索引失效的 SQL 与实测结果
 - `requirements.txt` — Python 依赖
